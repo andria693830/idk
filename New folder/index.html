@@ -1,0 +1,1338 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GREENMIND — Buy Your Dream Plants</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    /* Custom Design Tokens & Utility Enhancements */
+    :root {
+      --bg-white: #ffffff;
+      --bg-mint: #c1dcdc;
+      --text-dark: #1e1e1e;
+      --text-muted: rgba(30, 30, 30, 0.55);
+      --accent-yellow: #ffd028;
+    }
+
+    body {
+      font-family: 'Poppins', sans-serif;
+      color: var(--text-dark);
+      background-color: var(--bg-white);
+      overflow-x: hidden;
+      scroll-behavior: smooth;
+    }
+
+    /* Yellow highlight frame matching screenshot */
+    .yellow-frame-heading {
+      position: relative;
+      display: inline-block;
+    }
+    .yellow-frame-heading::before {
+      content: '';
+      position: absolute;
+      top: -6px;
+      left: -8px;
+      right: -8px;
+      bottom: -6px;
+      border: 6px solid var(--accent-yellow);
+      pointer-events: none;
+    }
+
+    /* Curved black backdrop shape in Hero */
+    .hero-black-shape {
+      background-color: #1e1e1e;
+      border-radius: 200px 200px 0 200px;
+    }
+
+    /* Custom subtle scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f5f5f5;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #c1dcdc;
+      border-radius: 999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #9ec4c4;
+    }
+
+    /* Smooth view transitions */
+    .view-section {
+      animation: fadeIn 0.25s ease-out;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-[#c1dcdc] selection:text-[#1e1e1e]">
+
+  <!-- ==================== TOAST NOTIFICATION ==================== -->
+  <div id="toast-container" class="fixed bottom-6 right-6 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- ==================== STICKY HEADER ==================== -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-sm border-b border-gray-100/80">
+    <div class="max-w-[1200px] mx-auto px-6 py-6 flex items-center justify-between">
+      <!-- Left: Logo + Nav -->
+      <div class="flex items-center gap-12 lg:gap-20">
+        <button onclick="switchView('home')" class="text-[22px] font-bold tracking-wider uppercase text-[#1e1e1e] hover:opacity-80 transition">
+          GREENMIND
+        </button>
+
+        <nav class="hidden md:flex items-center gap-10 text-[16px] font-medium">
+          <button onclick="switchView('home')" id="nav-home" class="nav-tab text-[#1e1e1e] transition">Home</button>
+          <button onclick="switchView('products')" id="nav-products" class="nav-tab text-[#1e1e1e]/50 hover:text-[#1e1e1e] transition">Products</button>
+          <button onclick="switchView('contacts')" id="nav-contacts" class="nav-tab text-[#1e1e1e]/50 hover:text-[#1e1e1e] transition">Contacts</button>
+        </nav>
+      </div>
+
+      <!-- Right: Cart, Profile, Divider, Menu -->
+      <div class="flex items-center gap-6 sm:gap-7">
+        <button onclick="toggleCartDrawer(true)" class="relative p-2 rounded-xl hover:bg-[#c1dcdc]/40 transition" aria-label="Shopping Cart">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="9" cy="21" r="1"></circle>
+            <circle cx="20" cy="21" r="1"></circle>
+            <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
+          </svg>
+          <span id="header-cart-badge" class="absolute -top-0.5 -right-0.5 bg-[#1e1e1e] text-white text-[10px] font-semibold w-[18px] h-[18px] rounded-full flex items-center justify-center">
+            0
+          </span>
+        </button>
+
+        <button onclick="openProfileModal()" class="p-2 rounded-xl hover:bg-[#c1dcdc]/40 transition" aria-label="User Profile">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+            <circle cx="12" cy="7" r="4"></circle>
+          </svg>
+        </button>
+
+        <span class="hidden sm:block w-[1px] h-6 bg-[#1e1e1e]/30"></span>
+
+        <button onclick="toggleMobileMenu()" class="p-2 rounded-xl hover:bg-[#c1dcdc]/40 transition" aria-label="Navigation Menu">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <line x1="3" y1="6" x2="21" y2="6"></line>
+            <line x1="9" y1="12" x2="21" y2="12"></line>
+            <line x1="15" y1="18" x2="21" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile / Quick Navigation Drawer -->
+    <div id="mobile-menu" class="hidden bg-white border-t border-gray-100 px-6 py-4 shadow-lg">
+      <div class="max-w-[1200px] mx-auto flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div class="flex flex-col sm:flex-row gap-4 sm:gap-8 text-[16px] font-medium">
+          <button onclick="switchView('home'); toggleMobileMenu()" class="text-left hover:text-[#1e1e1e]/60">Home</button>
+          <button onclick="switchView('products'); toggleMobileMenu()" class="text-left hover:text-[#1e1e1e]/60">All Plants &amp; Catalog</button>
+          <button onclick="switchView('contacts'); toggleMobileMenu()" class="text-left hover:text-[#1e1e1e]/60">Contact &amp; Support</button>
+        </div>
+        <div class="text-sm text-[#1e1e1e]/60">
+          Free shipping on orders over ₱2,000 • Use code <span class="font-semibold text-[#1e1e1e]">GREEN15</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== MAIN CONTENT CONTAINER ==================== -->
+  <main id="app-main">
+
+    <!-- ==================== VIEW 1: HOME LANDING PAGE ==================== -->
+    <div id="view-home" class="view-section">
+
+      <!-- HERO SECTION -->
+      <section class="mb-24">
+        <div class="max-w-[1200px] mx-auto px-6">
+          <div class="bg-[#c1dcdc] rounded-[24px] px-7 pt-10 md:px-12 md:pt-12 grid grid-cols-1 lg:grid-cols-12 gap-8 relative overflow-hidden min-h-[490px]">
+            
+            <!-- Left Hero Copy & Search -->
+            <div class="lg:col-span-6 pb-12 lg:pb-16 z-10 flex flex-col justify-center">
+              <h1 class="text-4xl sm:text-5xl lg:text-[60px] font-extrabold leading-[1.08] tracking-tight text-[#1e1e1e] mb-6">
+                Buy your<br />dream plants
+              </h1>
+
+              <div class="flex items-center gap-8 sm:gap-10 mb-10">
+                <div>
+                  <h3 class="text-2xl sm:text-[28px] font-semibold leading-tight">50+</h3>
+                  <p class="text-sm sm:text-[16px] font-medium text-[#1e1e1e]/75">Plant Species</p>
+                </div>
+                <div class="w-[1px] h-12 bg-[#1e1e1e]"></div>
+                <div>
+                  <h3 class="text-2xl sm:text-[28px] font-semibold leading-tight">100+</h3>
+                  <p class="text-sm sm:text-[16px] font-medium text-[#1e1e1e]/75">Customers</p>
+                </div>
+              </div>
+
+              <!-- Live Search Bar -->
+              <form onsubmit="handleHeroSearch(event)" class="bg-white rounded-[12px] p-2 pl-4 flex items-center justify-between max-w-[440px] shadow-sm focus-within:ring-2 focus-within:ring-[#1e1e1e]/20 transition">
+                <input
+                  type="text"
+                  id="hero-search-input"
+                  placeholder="What are you looking for?"
+                  class="w-full bg-transparent border-none outline-none text-[15px] text-[#1e1e1e] placeholder-[#1e1e1e]/45 pr-3"
+                />
+                <button type="submit" class="bg-[#c1dcdc] hover:bg-[#add0d0] text-[#1e1e1e] w-11 h-11 rounded-[10px] flex-shrink-0 flex items-center justify-center transition" aria-label="Search plants">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="11" cy="11" r="8"></circle>
+                    <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                  </svg>
+                </button>
+              </form>
+            </div>
+
+            <!-- Right Hero Visuals: Black Shape + Hand-drawn Doodle Arrows + Potted Plant -->
+            <div class="lg:col-span-6 relative flex items-end justify-center min-h-[340px] lg:min-h-full">
+              <!-- Hand-drawn spiral doodle arrow bottom-left -->
+              <svg class="hidden sm:block absolute bottom-10 -left-12 w-28 z-20 pointer-events-none" viewBox="0 0 140 70" fill="none" stroke="#1E1E1E" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M8 20 C 18 45, 32 45, 34 25 C 36 12, 24 12, 26 28 C 28 48, 48 48, 52 28 C 55 14, 42 14, 45 30 C 48 48, 72 48, 86 35 L 128 24" />
+                <path d="M116 16 L 130 23 L 120 35" />
+              </svg>
+
+              <!-- Hand-drawn spiral doodle arrow top-right -->
+              <svg class="hidden sm:block absolute top-2 right-0 w-20 z-20 pointer-events-none" viewBox="0 0 80 110" fill="none" stroke="#1E1E1E" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M22 8 C 52 16, 62 34, 42 44 C 28 50, 26 36, 44 38 C 64 40, 68 62, 48 72 C 34 78, 32 64, 48 66 C 64 68, 62 88, 36 98" />
+                <path d="M46 88 L 34 99 L 48 104" />
+              </svg>
+
+              <!-- Curved Black Backdrop Shape -->
+              <div class="hero-black-shape absolute bottom-0 right-1/2 translate-x-1/2 lg:translate-x-0 lg:right-4 w-[310px] sm:w-[390px] h-[290px] sm:h-[365px] z-0"></div>
+
+              <!-- Potted Plant Image -->
+              <img
+                src="https://images.unsplash.com/photo-1614594975525-e45190c55d0b?auto=format&fit=crop&w=700&q=85"
+                onerror="this.src='https://placehold.co/500x550/c1dcdc/1e1e1e?text=Dream+Plant'"
+                alt="Potted green indoor ZZ plant"
+                class="relative z-10 max-h-[370px] sm:max-h-[430px] object-contain drop-shadow-2xl rounded-t-2xl"
+              />
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- BEST SELLING PLANTS SECTION -->
+      <section class="mb-28">
+        <div class="max-w-[1200px] mx-auto px-6">
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 items-start">
+            
+            <!-- Column 1: Title with Yellow Highlight Frame -->
+            <div class="pt-1">
+              <div class="yellow-frame-heading mb-4">
+                <h2 class="text-[30px] font-bold leading-[1.2] text-[#1e1e1e]">
+                  Best Selling<br />Plants
+                </h2>
+              </div>
+              <p class="text-[15px] text-[#1e1e1e]/55 leading-relaxed mb-6 max-w-[230px]">
+                Easiest way to healthy life by buying your favorite plants
+              </p>
+              <button onclick="switchView('products')" class="inline-flex items-center gap-3 bg-[#c1dcdc] hover:bg-[#b1d2d2] text-[#1e1e1e] font-medium text-[15px] px-6 py-3 rounded-[10px] transition transform hover:-translate-y-0.5">
+                <span>See more</span>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <line x1="5" y1="12" x2="19" y2="12"></line>
+                  <polyline points="12 5 19 12 12 19"></polyline>
+                </svg>
+              </button>
+            </div>
+
+            <!-- Columns 2–4: Rendered dynamically from product catalog -->
+            <div id="best-selling-cards" class="contents"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ABOUT US SECTION -->
+      <section id="about-section" class="mb-28 text-center">
+        <div class="max-w-[1200px] mx-auto px-6">
+          <div class="mb-12">
+            <h2 class="text-[32px] font-bold text-[#1e1e1e] mb-2">About us</h2>
+            <p class="text-[16px] text-[#1e1e1e]/55">Order now and appreciate the beauty of nature</p>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-10">
+            <!-- Feature 1 -->
+            <div class="flex flex-col items-center px-3">
+              <div class="w-[88px] h-[88px] rounded-full bg-[#c1dcdc] flex items-center justify-center mb-6 shadow-sm">
+                <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#1E1E1E" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 22v-9"></path>
+                  <path d="M12 13C12 8 7 6 3 7c0 4 2 8 9 6Z"></path>
+                  <path d="M12 15c0-5 5-7 9-6 0 4-2 8-9 6Z"></path>
+                  <path d="M7 22h10"></path>
+                </svg>
+              </div>
+              <h3 class="text-[18px] font-bold mb-2.5">Large Assortment</h3>
+              <p class="text-[15px] text-[#1e1e1e]/55 max-w-[300px] leading-relaxed">
+                we offer many different types of products with fewer variations in each category.
+              </p>
+            </div>
+
+            <!-- Feature 2 -->
+            <div class="flex flex-col items-center px-3">
+              <div class="w-[88px] h-[88px] rounded-full bg-[#c1dcdc] flex items-center justify-center mb-6 shadow-sm">
+                <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#1E1E1E" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
+                  <polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline>
+                  <line x1="12" y1="22.08" x2="12" y2="12"></line>
+                </svg>
+              </div>
+              <h3 class="text-[18px] font-bold mb-2.5">Fast &amp; Free Shipping</h3>
+              <p class="text-[15px] text-[#1e1e1e]/55 max-w-[300px] leading-relaxed">
+                4-day or less delivery time, free shipping and an expedited delivery option.
+              </p>
+            </div>
+
+            <!-- Feature 3 -->
+            <div class="flex flex-col items-center px-3">
+              <div class="w-[88px] h-[88px] rounded-full bg-[#c1dcdc] flex items-center justify-center mb-6 shadow-sm">
+                <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#1E1E1E" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path>
+                  <path d="M14.05 2a9 9 0 0 1 8 7.94"></path>
+                  <path d="M14.05 6A5 5 0 0 1 18 10"></path>
+                </svg>
+              </div>
+              <h3 class="text-[18px] font-bold mb-2.5">24/7 Support</h3>
+              <p class="text-[15px] text-[#1e1e1e]/55 max-w-[300px] leading-relaxed">
+                answers to any business related inquiry 24/7 and in real-time.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- CATEGORIES SECTION WITH MINT BAND & STAGGERED CARDS -->
+      <section class="mb-28 text-center">
+        <div class="max-w-[1200px] mx-auto px-6 mb-10 md:mb-24">
+          <h2 class="text-[32px] font-bold text-[#1e1e1e] mb-2">Categories</h2>
+          <p class="text-[16px] text-[#1e1e1e]/55">Find what you are looking for</p>
+        </div>
+
+        <div class="bg-[#c1dcdc] pt-10 md:pt-0 pb-16">
+          <div class="max-w-[1200px] mx-auto px-6">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-9 items-start">
+              
+              <!-- Category 1: Natural Plants (Elevated) -->
+              <div onclick="openCategoryCatalog('Natural Plants')" class="group cursor-pointer flex flex-col items-center md:-mt-14 transition-transform duration-300 hover:-translate-y-2">
+                <div class="w-full aspect-[3/4.2] rounded-[12px] overflow-hidden shadow-md mb-4 bg-white">
+                  <img
+                    src="https://images.unsplash.com/photo-1463320726281-696a485928c7?auto=format&fit=crop&w=650&q=85"
+                    onerror="this.src='https://placehold.co/450x620/ffffff/1e1e1e?text=Natural+Plants'"
+                    alt="Natural Plants"
+                    class="w-full h-full object-cover group-hover:scale-105 transition duration-500"
+                  />
+                </div>
+                <h3 class="text-[18px] font-bold text-[#1e1e1e]">Natural Plants</h3>
+              </div>
+
+              <!-- Category 2: Plant Accessories (Centered + Explore CTA) -->
+              <div class="group flex flex-col items-center md:mt-10 transition-transform duration-300 hover:-translate-y-2">
+                <div onclick="openCategoryCatalog('Plant Accessories')" class="cursor-pointer w-full aspect-[3/4.2] rounded-[12px] overflow-hidden shadow-md mb-4 bg-white">
+                  <img
+                    src="https://images.unsplash.com/photo-1592150621744-aca64f48394a?auto=format&fit=crop&w=650&q=85"
+                    onerror="this.src='https://placehold.co/450x620/ffffff/1e1e1e?text=Plant+Accessories'"
+                    alt="Plant Accessories"
+                    class="w-full h-full object-cover group-hover:scale-105 transition duration-500"
+                  />
+                </div>
+                <h3 class="text-[18px] font-bold text-[#1e1e1e] mb-1.5">Plant Accessories</h3>
+                <p class="text-[15px] text-[#1e1e1e]/60 max-w-[275px] mb-5 leading-relaxed">
+                  Handcrafted ceramic pots, hanging planters, and organic soil blends.
+                </p>
+                <button onclick="openCategoryCatalog('Plant Accessories')" class="inline-flex items-center gap-2.5 bg-white hover:bg-[#1e1e1e] hover:text-white text-[#1e1e1e] font-medium text-[15px] px-6 py-3 rounded-[10px] shadow-sm transition">
+                  <span>Explore</span>
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="5" y1="12" x2="19" y2="12"></line>
+                    <polyline points="12 5 19 12 12 19"></polyline>
+                  </svg>
+                </button>
+              </div>
+
+              <!-- Category 3: Artificial Plants (Elevated) -->
+              <div onclick="openCategoryCatalog('Artificial Plants')" class="group cursor-pointer flex flex-col items-center md:-mt-14 transition-transform duration-300 hover:-translate-y-2">
+                <div class="w-full aspect-[3/4.2] rounded-[12px] overflow-hidden shadow-md mb-4 bg-white">
+                  <img
+                    src="https://images.unsplash.com/photo-1545241047-6083a3684587?auto=format&fit=crop&w=650&q=85"
+                    onerror="this.src='https://placehold.co/450x620/ffffff/1e1e1e?text=Artificial+Plants'"
+                    alt="Artificial Plants"
+                    class="w-full h-full object-cover group-hover:scale-105 transition duration-500"
+                  />
+                </div>
+                <h3 class="text-[18px] font-bold text-[#1e1e1e]">Artificial Plants</h3>
+              </div>
+
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- CUSTOMER TESTIMONIALS CAROUSEL -->
+      <section class="mb-28 overflow-hidden">
+        <div class="max-w-[1200px] mx-auto px-6">
+          <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-4 mb-11">
+            <h2 class="text-[28px] sm:text-[32px] font-bold leading-[1.25] max-w-[440px]">
+              What customers say about<br />GREEMIND?
+            </h2>
+
+            <!-- Interactive Carousel Pagination Dots -->
+            <div class="flex items-center gap-2 mt-2" id="testimonial-dots">
+              <button onclick="setTestimonialSlide(0)" class="t-dot w-11 h-1.5 rounded-full bg-[#c1dcdc] transition-all duration-300" aria-label="Testimonial slide 1"></button>
+              <button onclick="setTestimonialSlide(1)" class="t-dot w-3 h-1.5 rounded-full bg-gray-300 hover:bg-gray-400 transition-all duration-300" aria-label="Testimonial slide 2"></button>
+              <button onclick="setTestimonialSlide(2)" class="t-dot w-3 h-1.5 rounded-full bg-gray-300 hover:bg-gray-400 transition-all duration-300" aria-label="Testimonial slide 3"></button>
+            </div>
+          </div>
+
+          <!-- Sliding Track -->
+          <div class="relative">
+            <div id="testimonial-track" class="flex gap-8 transition-transform duration-500 ease-out">
+              <!-- Slide Cards injected by JS -->
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- ==================== VIEW 2: FULL PRODUCTS CATALOG ==================== -->
+    <div id="view-products" class="view-section hidden py-10 mb-20">
+      <div class="max-w-[1200px] mx-auto px-6">
+        <!-- Breadcrumb & Header -->
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10 pb-8 border-b border-gray-100">
+          <div>
+            <div class="flex items-center gap-2 text-sm text-[#1e1e1e]/50 mb-3">
+              <button onclick="switchView('home')" class="hover:text-[#1e1e1e]">Home</button>
+              <span>/</span>
+              <span class="text-[#1e1e1e] font-medium">Products</span>
+            </div>
+            <div class="yellow-frame-heading">
+              <h1 class="text-3xl sm:text-4xl font-bold text-[#1e1e1e]">Plant &amp; Accessory Catalog</h1>
+            </div>
+          </div>
+
+          <!-- Search & Sort Controls -->
+          <div class="flex flex-col sm:flex-row gap-3">
+            <div class="relative">
+              <input
+                type="text"
+                id="catalog-search-input"
+                oninput="renderCatalog()"
+                placeholder="Search plants..."
+                class="w-full sm:w-64 pl-4 pr-10 py-2.5 rounded-[10px] border border-gray-200 text-sm focus:outline-none focus:border-[#1e1e1e]"
+              />
+              <svg class="w-4 h-4 text-gray-400 absolute right-3.5 top-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="11" cy="11" r="8"></circle>
+                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+              </svg>
+            </div>
+
+            <select id="catalog-sort" onchange="renderCatalog()" class="px-4 py-2.5 rounded-[10px] border border-gray-200 text-sm bg-white focus:outline-none focus:border-[#1e1e1e]">
+              <option value="featured">Sort: Featured</option>
+              <option value="price-asc">Price: Low to High</option>
+              <option value="price-desc">Price: High to Low</option>
+              <option value="rating">Highest Rated</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Category Filter Pills -->
+        <div class="flex flex-wrap items-center justify-between gap-4 mb-8">
+          <div class="flex flex-wrap gap-2.5" id="category-filter-pills">
+            <button onclick="setCatalogCategory('All')" data-cat="All" class="cat-pill px-5 py-2 rounded-full text-sm font-medium bg-[#1e1e1e] text-white transition">
+              All Products
+            </button>
+            <button onclick="setCatalogCategory('Natural Plants')" data-cat="Natural Plants" class="cat-pill px-5 py-2 rounded-full text-sm font-medium bg-[#c1dcdc]/50 text-[#1e1e1e] hover:bg-[#c1dcdc] transition">
+              Natural Plants
+            </button>
+            <button onclick="setCatalogCategory('Artificial Plants')" data-cat="Artificial Plants" class="cat-pill px-5 py-2 rounded-full text-sm font-medium bg-[#c1dcdc]/50 text-[#1e1e1e] hover:bg-[#c1dcdc] transition">
+              Artificial Plants
+            </button>
+            <button onclick="setCatalogCategory('Plant Accessories')" data-cat="Plant Accessories" class="cat-pill px-5 py-2 rounded-full text-sm font-medium bg-[#c1dcdc]/50 text-[#1e1e1e] hover:bg-[#c1dcdc] transition">
+              Plant Accessories
+            </button>
+          </div>
+
+          <p id="catalog-count-label" class="text-sm text-[#1e1e1e]/60">Showing 8 products</p>
+        </div>
+
+        <!-- Products Grid -->
+        <div id="catalog-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
+          <!-- Populated dynamically via JS -->
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== VIEW 3: CONTACTS & SUPPORT ==================== -->
+    <div id="view-contacts" class="view-section hidden py-10 mb-20">
+      <div class="max-w-[1200px] mx-auto px-6">
+        <div class="bg-[#c1dcdc] rounded-[24px] p-8 md:p-14 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+          <!-- Left Info -->
+          <div class="lg:col-span-5">
+            <span class="inline-block bg-white/80 text-[#1e1e1e] text-xs font-semibold uppercase tracking-wider px-3.5 py-1.5 rounded-full mb-4">
+              24/7 Plant Specialist Support
+            </span>
+            <h1 class="text-3xl sm:text-4xl font-extrabold text-[#1e1e1e] leading-tight mb-4">
+              Let's help your indoor jungle thrive.
+            </h1>
+            <p class="text-[15px] text-[#1e1e1e]/75 leading-relaxed mb-8">
+              Have questions about plant care, custom bulk orders for offices, or delivery tracking? Reach out and our botanists will reply within 2 hours.
+            </p>
+
+            <div class="space-y-4 text-sm">
+              <div class="flex items-center gap-3.5 bg-white/60 p-3.5 rounded-[12px]">
+                <div class="w-10 h-10 rounded-full bg-[#1e1e1e] text-white flex items-center justify-center flex-shrink-0">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+                    <circle cx="12" cy="10" r="3"></circle>
+                  </svg>
+                </div>
+                <div>
+                  <p class="font-bold">Greenmind Flagship Conservatory</p>
+                  <p class="text-[#1e1e1e]/65">128 Botanical Ave, Makati, Metro Manila</p>
+                </div>
+              </div>
+
+              <div class="flex items-center gap-3.5 bg-white/60 p-3.5 rounded-[12px]">
+                <div class="w-10 h-10 rounded-full bg-[#1e1e1e] text-white flex items-center justify-center flex-shrink-0">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
+                    <polyline points="22,6 12,13 2,6"></polyline>
+                  </svg>
+                </div>
+                <div>
+                  <p class="font-bold">Direct Email &amp; Care Hotline</p>
+                  <p class="text-[#1e1e1e]/65">hello@greenmind.store • +63 (02) 8812-4900</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right Contact Form -->
+          <div class="lg:col-span-7 bg-white rounded-[18px] p-7 sm:p-10 shadow-sm">
+            <h2 class="text-xl font-bold mb-6">Send us a message</h2>
+            <form onsubmit="handleContactSubmit(event)" class="space-y-4">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label class="block text-xs font-semibold uppercase tracking-wide text-[#1e1e1e]/60 mb-1.5">Your Name</label>
+                  <input type="text" required placeholder="Alex Rivera" class="w-full px-4 py-3 rounded-[10px] border border-gray-200 text-sm focus:outline-none focus:border-[#1e1e1e]" />
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold uppercase tracking-wide text-[#1e1e1e]/60 mb-1.5">Email Address</label>
+                  <input type="email" required placeholder="alex@example.com" class="w-full px-4 py-3 rounded-[10px] border border-gray-200 text-sm focus:outline-none focus:border-[#1e1e1e]" />
+                </div>
+              </div>
+
+              <div>
+                <label class="block text-xs font-semibold uppercase tracking-wide text-[#1e1e1e]/60 mb-1.5">Topic</label>
+                <select class="w-full px-4 py-3 rounded-[10px] border border-gray-200 text-sm bg-white focus:outline-none focus:border-[#1e1e1e]">
+                  <option>Plant Care Advice</option>
+                  <option>Order Status &amp; Delivery</option>
+                  <option>Corporate / Event Styling</option>
+                  <option>Returns &amp; Warranty</option>
+                </select>
+              </div>
+
+              <div>
+                <label class="block text-xs font-semibold uppercase tracking-wide text-[#1e1e1e]/60 mb-1.5">Message</label>
+                <textarea rows="4" required placeholder="Tell us about your space, lighting conditions, or order question..." class="w-full px-4 py-3 rounded-[10px] border border-gray-200 text-sm focus:outline-none focus:border-[#1e1e1e]"></textarea>
+              </div>
+
+              <button type="submit" class="w-full bg-[#1e1e1e] hover:bg-[#333333] text-white font-semibold py-3.5 rounded-[10px] transition">
+                Send Message
+              </button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- ==================== 4-COLUMN MINT FOOTER ==================== -->
+  <footer class="bg-[#c1dcdc] pt-12 pb-10">
+    <div class="max-w-[1200px] mx-auto px-6">
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-10 mb-16">
+        
+        <!-- Brand Column -->
+        <div class="md:col-span-5">
+          <button onclick="switchView('home')" class="text-[22px] font-bold tracking-wider uppercase text-[#1e1e1e] mb-4 inline-block">
+            GREENMIND
+          </button>
+          <p class="text-[16px] text-[#1e1e1e]/55 max-w-[210px] mb-6 leading-relaxed">
+            We help you find your dream plant
+          </p>
+          <div class="flex items-center gap-4">
+            <a href="#facebook" onclick="event.preventDefault(); showToast('Opening GREENMIND Facebook page')" class="w-11 h-11 rounded-full border border-[#1e1e1e]/45 flex items-center justify-center hover:bg-[#1e1e1e] hover:text-white transition" aria-label="Facebook">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"></path>
+              </svg>
+            </a>
+            <a href="#instagram" onclick="event.preventDefault(); showToast('Opening GREENMIND Instagram gallery')" class="w-11 h-11 rounded-full border border-[#1e1e1e]/45 flex items-center justify-center hover:bg-[#1e1e1e] hover:text-white transition" aria-label="Instagram">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect>
+                <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path>
+                <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line>
+              </svg>
+            </a>
+            <a href="#twitter" onclick="event.preventDefault(); showToast('Opening GREENMIND Twitter feed')" class="w-11 h-11 rounded-full border border-[#1e1e1e]/45 flex items-center justify-center hover:bg-[#1e1e1e] hover:text-white transition" aria-label="Twitter">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M23 3a10.9 10.9 0 0 1-3.14 1.53 4.48 4.48 0 0 0-7.86 3v1A10.66 10.66 0 0 1 3 4s-4 9 5 13a11.64 11.64 0 0 1-7 2c9 5 20 0 20-11.5a4.5 4.5 0 0 0-.08-.83A7.72 7.72 0 0 0 23 3z"></path>
+              </svg>
+            </a>
+          </div>
+        </div>
+
+        <!-- 3 Navigation Link Columns -->
+        <div class="md:col-span-7 grid grid-cols-3 gap-6 sm:gap-10">
+          <div>
+            <h4 class="text-[16px] font-bold mb-5">Information</h4>
+            <ul class="space-y-4 text-[15px] text-[#1e1e1e]/55">
+              <li><button onclick="switchView('home'); setTimeout(()=>document.getElementById('about-section').scrollIntoView({behavior:'smooth'}), 100)" class="hover:text-[#1e1e1e] transition">About</button></li>
+              <li><button onclick="switchView('products')" class="hover:text-[#1e1e1e] transition">Product</button></li>
+              <li><button onclick="showToast('Plant Care Blog coming soon!')" class="hover:text-[#1e1e1e] transition">Blog</button></li>
+            </ul>
+          </div>
+
+          <div>
+            <h4 class="text-[16px] font-bold mb-5">Company</h4>
+            <ul class="space-y-4 text-[15px] text-[#1e1e1e]/55">
+              <li><button onclick="showToast('Joined 100+ Plant Lovers Community!')" class="hover:text-[#1e1e1e] transition">Community</button></li>
+              <li><button onclick="switchView('contacts')" class="hover:text-[#1e1e1e] transition">Career</button></li>
+              <li><button onclick="switchView('home'); setTimeout(()=>document.getElementById('about-section').scrollIntoView({behavior:'smooth'}), 100)" class="hover:text-[#1e1e1e] transition">Our story</button></li>
+            </ul>
+          </div>
+
+          <div>
+            <h4 class="text-[16px] font-bold mb-5">Contact</h4>
+            <ul class="space-y-4 text-[15px] text-[#1e1e1e]/55">
+              <li><button onclick="switchView('products')" class="hover:text-[#1e1e1e] transition">Getting Started</button></li>
+              <li><button onclick="switchView('products')" class="hover:text-[#1e1e1e] transition">Pricing</button></li>
+              <li><button onclick="switchView('contacts')" class="hover:text-[#1e1e1e] transition">Resources</button></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="text-[15px] text-[#1e1e1e]/55">
+        2023 all Right Reserved Term of use GREENMIND
+      </div>
+    </div>
+  </footer>
+
+  <!-- ==================== PRODUCT QUICK VIEW MODAL ==================== -->
+  <div id="quick-view-modal" class="fixed inset-0 z-50 hidden bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-[20px] max-w-2xl w-full overflow-hidden shadow-2xl relative animate-[fadeIn_0.2s_ease-out]">
+      <button onclick="closeQuickView()" class="absolute top-4 right-4 z-10 w-9 h-9 rounded-full bg-white/90 hover:bg-[#c1dcdc] flex items-center justify-center transition" aria-label="Close modal">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+        </svg>
+      </button>
+      <div id="quick-view-content" class="grid grid-cols-1 md:grid-cols-2">
+        <!-- Injected dynamically -->
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== SHOPPING CART SLIDE-OVER DRAWER ==================== -->
+  <div id="cart-drawer-backdrop" onclick="toggleCartDrawer(false)" class="fixed inset-0 z-50 hidden bg-black/45 backdrop-blur-xs transition-opacity"></div>
+  <aside id="cart-drawer" class="fixed top-0 right-0 z-50 h-full w-full max-w-md bg-white shadow-2xl transform translate-x-full transition-transform duration-300 flex flex-col">
+    <!-- Drawer Header -->
+    <div class="px-6 py-5 border-b border-gray-100 flex items-center justify-between bg-[#c1dcdc]/35">
+      <div class="flex items-center gap-2.5">
+        <h2 class="text-lg font-bold">Your Plant Cart</h2>
+        <span id="drawer-cart-count" class="bg-[#1e1e1e] text-white text-xs font-semibold px-2.5 py-0.5 rounded-full">0</span>
+      </div>
+      <button onclick="toggleCartDrawer(false)" class="p-2 rounded-lg hover:bg-black/5 transition" aria-label="Close cart">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+        </svg>
+      </button>
+    </div>
+
+    <!-- Cart Items List -->
+    <div id="cart-items-container" class="flex-1 overflow-y-auto p-6 space-y-4">
+      <!-- Populated dynamically -->
+    </div>
+
+    <!-- Promo Code & Summary Footer -->
+    <div id="cart-footer" class="p-6 border-t border-gray-100 bg-gray-50/70 space-y-4">
+      <!-- Promo input -->
+      <div class="flex gap-2">
+        <input type="text" id="promo-input" placeholder="Promo code (try GREEN15)" class="flex-1 px-3.5 py-2 rounded-[10px] border border-gray-200 text-sm bg-white focus:outline-none focus:border-[#1e1e1e]" />
+        <button onclick="applyPromoCode()" class="px-4 py-2 rounded-[10px] bg-[#c1dcdc] hover:bg-[#b1d2d2] text-sm font-semibold transition">
+          Apply
+        </button>
+      </div>
+      <p id="promo-status" class="text-xs text-emerald-700 font-medium hidden"></p>
+
+      <div class="space-y-1.5 text-sm">
+        <div class="flex justify-between text-[#1e1e1e]/65">
+          <span>Subtotal</span>
+          <span id="cart-subtotal">₱ 0.00</span>
+        </div>
+        <div id="discount-row" class="hidden flex justify-between text-emerald-700 font-medium">
+          <span>Discount (15%)</span>
+          <span id="cart-discount">- ₱ 0.00</span>
+        </div>
+        <div class="flex justify-between text-[#1e1e1e]/65">
+          <span>Shipping</span>
+          <span id="cart-shipping">Free</span>
+        </div>
+        <div class="flex justify-between text-base font-bold pt-2 border-t border-gray-200">
+          <span>Total</span>
+          <span id="cart-total">₱ 0.00</span>
+        </div>
+      </div>
+
+      <button onclick="handleCheckout()" id="checkout-btn" class="w-full bg-[#1e1e1e] hover:bg-[#333333] disabled:opacity-40 text-white font-semibold py-3.5 rounded-[12px] transition">
+        Proceed to Checkout
+      </button>
+    </div>
+  </aside>
+
+  <!-- ==================== USER PROFILE & ORDERS MODAL ==================== -->
+  <div id="profile-modal" class="fixed inset-0 z-50 hidden bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-[20px] max-w-lg w-full p-6 sm:p-8 shadow-2xl relative">
+      <button onclick="closeProfileModal()" class="absolute top-4 right-4 w-9 h-9 rounded-full hover:bg-gray-100 flex items-center justify-center transition">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+        </svg>
+      </button>
+
+      <div class="flex items-center gap-4 mb-6">
+        <div class="w-14 h-14 rounded-full bg-[#c1dcdc] flex items-center justify-center font-bold text-xl">
+          JD
+        </div>
+        <div>
+          <h3 class="text-lg font-bold">John Doe</h3>
+          <p class="text-sm text-[#1e1e1e]/55">Plant Lover Member • Manila, PH</p>
+        </div>
+      </div>
+
+      <h4 class="text-xs font-bold uppercase tracking-wider text-[#1e1e1e]/50 mb-3">Recent Orders</h4>
+      <div id="orders-history-list" class="space-y-3 max-h-60 overflow-y-auto pr-1">
+        <!-- Populated dynamically -->
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== JAVASCRIPT APPLICATION LOGIC ==================== -->
+  <script>
+    // 1. PRODUCT CATALOG DATA
+    const PRODUCTS = [
+      {
+        id: 'p1',
+        name: 'Natural Plants',
+        subtitle: 'Haworthia Zebra Succulent',
+        category: 'Natural Plants',
+        price: 1400,
+        bestSeller: true,
+        rating: 4.9,
+        light: 'Bright indirect light',
+        water: 'Every 10–14 days',
+        petFriendly: true,
+        image: 'https://images.unsplash.com/photo-1509423350716-97f9360b4e09?auto=format&fit=crop&w=650&q=85',
+        description: 'A resilient, architectural succulent potted in a minimalist matte ceramic planter. Thrives effortlessly on desks and sunlit shelves.'
+      },
+      {
+        id: 'p2',
+        name: 'Artificial Plants',
+        subtitle: 'Hanging String of Pearls',
+        category: 'Artificial Plants',
+        price: 900,
+        bestSeller: true,
+        rating: 4.7,
+        light: 'Any lighting (Zero maintenance)',
+        water: 'No watering required',
+        petFriendly: true,
+        image: 'https://images.unsplash.com/photo-1485955900006-10f4d324d411?auto=format&fit=crop&w=650&q=85',
+        description: 'Lifelike trailing greenery suspended in a woven macramé hanger. Brings lush vertical texture without sunlight or watering.'
+      },
+      {
+        id: 'p3',
+        name: 'Artificial Plants',
+        subtitle: 'Blooming Desert Cactus',
+        category: 'Artificial Plants',
+        price: 3500,
+        bestSeller: true,
+        rating: 4.8,
+        light: 'Any room corner',
+        water: 'No watering required',
+        petFriendly: true,
+        image: 'https://images.unsplash.com/photo-1459411552884-841db9b3cc2a?auto=format&fit=crop&w=650&q=85',
+        description: 'Sculptural barrel cactus crowned with a vibrant magenta blossom in a crisp white ceramic pot.'
+      },
+      {
+        id: 'p4',
+        name: 'Monstera Deliciosa',
+        subtitle: 'Swiss Cheese Tropical Plant',
+        category: 'Natural Plants',
+        price: 2200,
+        bestSeller: false,
+        rating: 4.9,
+        light: 'Medium to bright indirect light',
+        water: 'Once a week',
+        petFriendly: false,
+        image: 'https://images.unsplash.com/photo-1614594975525-e45190c55d0b?auto=format&fit=crop&w=650&q=85',
+        description: 'Iconic split-leaf tropical statement plant that purifies indoor air and grows lush fenestrated leaves.'
+      },
+      {
+        id: 'p5',
+        name: 'Fiddle Leaf Fig',
+        subtitle: 'Ficus Lyrata Floor Tree',
+        category: 'Natural Plants',
+        price: 3200,
+        bestSeller: false,
+        rating: 4.6,
+        light: 'Bright filtered sunlight',
+        water: 'Every 7–10 days',
+        petFriendly: false,
+        image: 'https://images.unsplash.com/photo-1545241047-6083a3684587?auto=format&fit=crop&w=650&q=85',
+        description: 'Tall, sculptural indoor tree with broad violin-shaped leaves that anchor modern living rooms.'
+      },
+      {
+        id: 'p6',
+        name: 'Nordic Ceramic Trio',
+        subtitle: 'Matte White Drainage Planters',
+        category: 'Plant Accessories',
+        price: 1150,
+        bestSeller: false,
+        rating: 4.8,
+        light: 'Indoor / Covered Patio',
+        water: 'Built-in drainage saucer',
+        petFriendly: true,
+        image: 'https://images.unsplash.com/photo-1463320726281-696a485928c7?auto=format&fit=crop&w=650&q=85',
+        description: 'Set of three breathable stoneware pots with bamboo drip trays to prevent root rot.'
+      },
+      {
+        id: 'p7',
+        name: 'Trailing Ivy Shelf Pot',
+        subtitle: 'Self-Watering Wall Planter',
+        category: 'Plant Accessories',
+        price: 850,
+        bestSeller: false,
+        rating: 4.7,
+        light: 'Ideal for bookshelves',
+        water: 'Reservoir lasts 2 weeks',
+        petFriendly: true,
+        image: 'https://images.unsplash.com/photo-1592150621744-aca64f48394a?auto=format&fit=crop&w=650&q=85',
+        description: 'Minimalist shelf planter featuring a hidden cotton wick water reservoir for stress-free plant care.'
+      },
+      {
+        id: 'p8',
+        name: 'Snake Plant Laurentii',
+        subtitle: 'Air-Purifying Sansevieria',
+        category: 'Natural Plants',
+        price: 1650,
+        bestSeller: false,
+        rating: 5.0,
+        light: 'Low to bright light',
+        water: 'Every 2–3 weeks',
+        petFriendly: false,
+        image: 'https://images.unsplash.com/photo-1593482892290-f54927ae1bb6?auto=format&fit=crop&w=650&q=85',
+        description: 'Nearly indestructible upright foliage with golden-yellow edges that converts CO2 into oxygen at night.'
+      }
+    ];
+
+    // 2. CUSTOMER TESTIMONIALS DATA
+    const TESTIMONIALS = [
+      {
+        text: 'GREENMIND completely transformed my home studio. Every plant arrived in pristine, securely cushioned packaging with clear care cards, and the ceramic pots look like gallery pieces.',
+        name: 'John Doe',
+        role: 'Youtuber',
+        rating: '4.5',
+        avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=300&q=85'
+      },
+      {
+        text: 'Fastest plant delivery I have ever experienced! Ordered two natural succulents and a hanging planter on Tuesday and they were brightening my living room by Thursday afternoon.',
+        name: 'John Doe',
+        role: 'Youtuber',
+        rating: '4.5',
+        avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=300&q=85'
+      },
+      {
+        text: 'Their 24/7 support helped me pick low-light plants for my apartment bedroom. Six months later, my Snake Plant and Monstera are thriving with new leaves every week!',
+        name: 'Clara Santos',
+        role: 'Interior Designer',
+        rating: '5.0',
+        avatar: 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=300&q=85'
+      },
+      {
+        text: 'Even their artificial plants look remarkably authentic up close. Zero maintenance for my office reception desk and guests always ask who waters them.',
+        name: 'Marcus Reyes',
+        role: 'Architect',
+        rating: '4.8',
+        avatar: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=300&q=85'
+      }
+    ];
+
+    // 3. STATE MANAGEMENT
+    let cart = [
+      { id: 'p1', qty: 1 }
+    ];
+    let promoDiscount = 0;
+    let activeCatalogCategory = 'All';
+    let activeTestimonialSlide = 0;
+    let pastOrders = [
+      { id: 'GM-8492', date: 'Nov 28, 2026', items: 'Monstera Deliciosa (x1)', total: 2200, status: 'Delivered' }
+    ];
+
+    // Format currency in Philippine Peso matching screenshot (₱ 1,400.00)
+    function formatPeso(amount) {
+      return '₱ ' + amount.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    // 4. VIEW SWITCHING (Home / Products / Contacts)
+    function switchView(viewName) {
+      ['home', 'products', 'contacts'].forEach(v => {
+        document.getElementById(`view-${v}`).classList.add('hidden');
+        const navBtn = document.getElementById(`nav-${v}`);
+        if (navBtn) {
+          navBtn.classList.remove('text-[#1e1e1e]', 'font-semibold');
+          navBtn.classList.add('text-[#1e1e1e]/50');
+        }
+      });
+
+      document.getElementById(`view-${viewName}`).classList.remove('hidden');
+      const activeBtn = document.getElementById(`nav-${viewName}`);
+      if (activeBtn) {
+        activeBtn.classList.remove('text-[#1e1e1e]/50');
+        activeBtn.classList.add('text-[#1e1e1e]', 'font-semibold');
+      }
+
+      if (viewName === 'products') {
+        renderCatalog();
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function toggleMobileMenu() {
+      document.getElementById('mobile-menu').classList.toggle('hidden');
+    }
+
+    // 5. HERO SEARCH & CATEGORY JUMP
+    function handleHeroSearch(e) {
+      e.preventDefault();
+      const q = document.getElementById('hero-search-input').value.trim();
+      switchView('products');
+      setCatalogCategory('All');
+      document.getElementById('catalog-search-input').value = q;
+      renderCatalog();
+    }
+
+    function openCategoryCatalog(category) {
+      switchView('products');
+      setCatalogCategory(category);
+    }
+
+    // 6. RENDER BEST SELLING & FULL CATALOG CARDS
+    function createProductCardHTML(product) {
+      return `
+        <article class="group flex flex-col">
+          <div class="relative aspect-[3/3.6] rounded-[12px] overflow-hidden bg-[#f6f6f6] mb-3.5">
+            <img
+              src="${product.image}"
+              onerror="this.src='https://placehold.co/400x480/f6f6f6/1e1e1e?text=${encodeURIComponent(product.name)}'"
+              alt="${product.name}"
+              onclick="openQuickView('${product.id}')"
+              class="w-full h-full object-cover cursor-pointer group-hover:scale-105 transition duration-500"
+            />
+            <!-- Hover Actions -->
+            <div class="absolute inset-x-3 bottom-3 flex items-center justify-between gap-2 opacity-0 translate-y-2 group-hover:opacity-100 group-hover:translate-y-0 transition duration-200">
+              <button onclick="openQuickView('${product.id}')" class="bg-white/95 hover:bg-white text-[#1e1e1e] text-xs font-semibold px-3 py-2 rounded-[8px] shadow-md transition">
+                Quick View
+              </button>
+              <button onclick="addToCart('${product.id}')" class="bg-[#1e1e1e] hover:bg-[#333333] text-white text-xs font-semibold px-3.5 py-2 rounded-[8px] shadow-md transition">
+                + Add
+              </button>
+            </div>
+          </div>
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <h4 onclick="openQuickView('${product.id}')" class="text-[17px] font-semibold text-[#1e1e1e] hover:opacity-75 cursor-pointer">
+                ${product.name}
+              </h4>
+              <p class="text-xs text-[#1e1e1e]/45 mb-0.5">${product.subtitle}</p>
+              <p class="text-[16px] font-medium text-[#1e1e1e]/55">${formatPeso(product.price)}</p>
+            </div>
+          </div>
+        </article>
+      `;
+    }
+
+    function renderBestSellers() {
+      const container = document.getElementById('best-selling-cards');
+      const best = PRODUCTS.filter(p => p.bestSeller).slice(0, 3);
+      container.innerHTML = best.map(createProductCardHTML).join('');
+    }
+
+    function setCatalogCategory(cat) {
+      activeCatalogCategory = cat;
+      document.querySelectorAll('.cat-pill').forEach(pill => {
+        if (pill.dataset.cat === cat) {
+          pill.classList.remove('bg-[#c1dcdc]/50', 'text-[#1e1e1e]');
+          pill.classList.add('bg-[#1e1e1e]', 'text-white');
+        } else {
+          pill.classList.remove('bg-[#1e1e1e]', 'text-white');
+          pill.classList.add('bg-[#c1dcdc]/50', 'text-[#1e1e1e]');
+        }
+      });
+      renderCatalog();
+    }
+
+    function renderCatalog() {
+      const grid = document.getElementById('catalog-grid');
+      const searchVal = (document.getElementById('catalog-search-input').value || '').toLowerCase().trim();
+      const sortVal = document.getElementById('catalog-sort').value;
+
+      let filtered = PRODUCTS.filter(p => {
+        const matchesCat = activeCatalogCategory === 'All' || p.category === activeCatalogCategory;
+        const matchesSearch =
+          !searchVal ||
+          p.name.toLowerCase().includes(searchVal) ||
+          p.subtitle.toLowerCase().includes(searchVal) ||
+          p.category.toLowerCase().includes(searchVal);
+        return matchesCat && matchesSearch;
+      });
+
+      if (sortVal === 'price-asc') filtered.sort((a, b) => a.price - b.price);
+      if (sortVal === 'price-desc') filtered.sort((a, b) => b.price - a.price);
+      if (sortVal === 'rating') filtered.sort((a, b) => b.rating - a.rating);
+
+      document.getElementById('catalog-count-label').textContent = `Showing ${filtered.length} product${filtered.length === 1 ? '' : 's'}`;
+
+      if (filtered.length === 0) {
+        grid.innerHTML = `
+          <div class="col-span-full text-center py-16 bg-[#c1dcdc]/25 rounded-[20px]">
+            <p class="text-lg font-bold mb-2">No matching plants found</p>
+            <p class="text-sm text-[#1e1e1e]/60 mb-5">Try clearing your search term or switching categories.</p>
+            <button onclick="document.getElementById('catalog-search-input').value=''; setCatalogCategory('All')" class="bg-[#1e1e1e] text-white text-sm font-medium px-5 py-2.5 rounded-[10px]">
+              Reset Filters
+            </button>
+          </div>
+        `;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(createProductCardHTML).join('');
+    }
+
+    // 7. QUICK VIEW MODAL
+    function openQuickView(productId) {
+      const p = PRODUCTS.find(item => item.id === productId);
+      if (!p) return;
+
+      const content = document.getElementById('quick-view-content');
+      content.innerHTML = `
+        <div class="bg-[#f6f6f6] aspect-square md:aspect-auto">
+          <img src="${p.image}" alt="${p.name}" class="w-full h-full object-cover" />
+        </div>
+        <div class="p-6 sm:p-8 flex flex-col justify-between">
+          <div>
+            <span class="inline-block bg-[#c1dcdc] text-[#1e1e1e] text-xs font-semibold px-3 py-1 rounded-full mb-3">
+              ${p.category}
+            </span>
+            <h3 class="text-2xl font-bold text-[#1e1e1e]">${p.name}</h3>
+            <p class="text-sm text-[#1e1e1e]/55 mb-3">${p.subtitle}</p>
+            <p class="text-xl font-bold text-[#1e1e1e] mb-4">${formatPeso(p.price)}</p>
+            <p class="text-sm text-[#1e1e1e]/75 leading-relaxed mb-5">${p.description}</p>
+
+            <div class="bg-[#c1dcdc]/30 rounded-[12px] p-3.5 space-y-2 text-xs mb-6">
+              <div class="flex justify-between">
+                <span class="text-[#1e1e1e]/60">Light Needs:</span>
+                <span class="font-semibold">${p.light}</span>
+              </div>
+              <div class="flex justify-between">
+                <span class="text-[#1e1e1e]/60">Watering:</span>
+                <span class="font-semibold">${p.water}</span>
+              </div>
+              <div class="flex justify-between">
+                <span class="text-[#1e1e1e]/60">Pet Friendly:</span>
+                <span class="font-semibold">${p.petFriendly ? 'Yes' : 'Keep away from pets'}</span>
+              </div>
+            </div>
+          </div>
+
+          <button onclick="addToCart('${p.id}'); closeQuickView()" class="w-full bg-[#1e1e1e] hover:bg-[#333333] text-white font-semibold py-3.5 rounded-[12px] transition">
+            Add to Cart — ${formatPeso(p.price)}
+          </button>
+        </div>
+      `;
+
+      document.getElementById('quick-view-modal').classList.remove('hidden');
+    }
+
+    function closeQuickView() {
+      document.getElementById('quick-view-modal').classList.add('hidden');
+    }
+
+    // 8. TESTIMONIALS CAROUSEL
+    function renderTestimonials() {
+      const track = document.getElementById('testimonial-track');
+      track.innerHTML = TESTIMONIALS.map(t => `
+        <div class="bg-[#c1dcdc] rounded-[12px] px-8 sm:px-11 pt-9 pb-0 flex flex-col justify-between min-h-[300px] w-full md:w-[calc(50%-16px)] lg:w-[560px] flex-shrink-0">
+          <p class="text-[15px] sm:text-[16px] text-[#1e1e1e]/75 leading-relaxed mb-6">
+            ${t.text}
+          </p>
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-3.5">
+              <div class="relative flex items-end">
+                <span class="text-[46px] font-extrabold leading-none text-[#1e1e1e] self-start mt-2 -mr-1.5 z-10">“</span>
+                <img
+                  src="${t.avatar}"
+                  onerror="this.src='https://placehold.co/120x140/1e1e1e/ffffff?text=${encodeURIComponent(t.name[0])}'"
+                  alt="${t.name}"
+                  class="w-[100px] sm:w-[110px] h-[125px] sm:h-[135px] object-cover object-top rounded-t-lg"
+                />
+              </div>
+              <div>
+                <h4 class="text-[17px] font-bold text-[#1e1e1e]">${t.name}</h4>
+                <span class="text-[13px] text-[#1e1e1e]/55">${t.role}</span>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-2 font-bold text-[17px]">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="#1E1E1E">
+                <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+              </svg>
+              <span>${t.rating}</span>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function setTestimonialSlide(index) {
+      activeTestimonialSlide = index;
+      const track = document.getElementById('testimonial-track');
+      const cardWidth = track.firstElementChild ? track.firstElementChild.offsetWidth + 32 : 340;
+      track.style.transform = `translateX(-${index * cardWidth}px)`;
+
+      document.querySelectorAll('.t-dot').forEach((dot, idx) => {
+        if (idx === index) {
+          dot.classList.remove('w-3', 'bg-gray-300');
+          dot.classList.add('w-11', 'bg-[#c1dcdc]');
+        } else {
+          dot.classList.remove('w-11', 'bg-[#c1dcdc]');
+          dot.classList.add('w-3', 'bg-gray-300');
+        }
+      });
+    }
+
+    // 9. SHOPPING CART DRAWER & CHECKOUT
+    function toggleCartDrawer(open) {
+      const backdrop = document.getElementById('cart-drawer-backdrop');
+      const drawer = document.getElementById('cart-drawer');
+      if (open) {
+        backdrop.classList.remove('hidden');
+        requestAnimationFrame(() => drawer.classList.remove('translate-x-full'));
+        renderCart();
+      } else {
+        drawer.classList.add('translate-x-full');
+        setTimeout(() => backdrop.classList.add('hidden'), 280);
+      }
+    }
+
+    function addToCart(productId) {
+      const existing = cart.find(item => item.id === productId);
+      if (existing) {
+        existing.qty += 1;
+      } else {
+        cart.push({ id: productId, qty: 1 });
+      }
+      updateCartBadges();
+      renderCart();
+      const prod = PRODUCTS.find(p => p.id === productId);
+      showToast(`Added "${prod.name}" to your cart`);
+    }
+
+    function updateCartQty(productId, delta) {
+      const idx = cart.findIndex(item => item.id === productId);
+      if (idx === -1) return;
+      cart[idx].qty += delta;
+      if (cart[idx].qty <= 0) {
+        cart.splice(idx, 1);
+      }
+      updateCartBadges();
+      renderCart();
+    }
+
+    function updateCartBadges() {
+      const totalCount = cart.reduce((sum, item) => sum + item.qty, 0);
+      document.getElementById('header-cart-badge').textContent = totalCount;
+      document.getElementById('drawer-cart-count').textContent = totalCount;
+    }
+
+    function applyPromoCode() {
+      const code = document.getElementById('promo-input').value.trim().toUpperCase();
+      const statusEl = document.getElementById('promo-status');
+      if (code === 'GREEN15') {
+        promoDiscount = 0.15;
+        statusEl.textContent = 'Promo GREEN15 applied! 15% discount unlocked.';
+        statusEl.classList.remove('hidden', 'text-red-600');
+        statusEl.classList.add('text-emerald-700');
+      } else {
+        promoDiscount = 0;
+        statusEl.textContent = 'Invalid code. Try GREEN15 for 15% off.';
+        statusEl.classList.remove('hidden', 'text-emerald-700');
+        statusEl.classList.add('text-red-600');
+      }
+      renderCart();
+    }
+
+    function renderCart() {
+      const container = document.getElementById('cart-items-container');
+      const checkoutBtn = document.getElementById('checkout-btn');
+
+      if (cart.length === 0) {
+        container.innerHTML = `
+          <div class="text-center py-16">
+            <div class="w-16 h-16 rounded-full bg-[#c1dcdc]/50 mx-auto flex items-center justify-center mb-4">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#1e1e1e" stroke-width="1.8">
+                <circle cx="9" cy="21" r="1"></circle>
+                <circle cx="20" cy="21" r="1"></circle>
+                <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
+              </svg>
+            </div>
+            <p class="font-bold text-base mb-1">Your plant cart is empty</p>
+            <p class="text-sm text-[#1e1e1e]/55 mb-5">Explore our natural and artificial collection.</p>
+            <button onclick="toggleCartDrawer(false); switchView('products')" class="bg-[#1e1e1e] text-white text-sm font-semibold px-5 py-2.5 rounded-[10px]">
+              Browse Plants
+            </button>
+          </div>
+        `;
+        document.getElementById('cart-subtotal').textContent = '₱ 0.00';
+        document.getElementById('cart-total').textContent = '₱ 0.00';
+        document.getElementById('discount-row').classList.add('hidden');
+        checkoutBtn.disabled = true;
+        return;
+      }
+
+      checkoutBtn.disabled = false;
+      let subtotal = 0;
+
+      container.innerHTML = cart.map(item => {
+        const prod = PRODUCTS.find(p => p.id === item.id);
+        const lineTotal = prod.price * item.qty;
+        subtotal += lineTotal;
+        return `
+          <div class="flex gap-3.5 items-center bg-gray-50 p-3 rounded-[12px]">
+            <img src="${prod.image}" alt="${prod.name}" class="w-16 h-20 rounded-[8px] object-cover flex-shrink-0" />
+            <div class="flex-1 min-w-0">
+              <h4 class="text-sm font-bold truncate">${prod.name}</h4>
+              <p class="text-xs text-[#1e1e1e]/55 truncate mb-1.5">${prod.subtitle}</p>
+              <p class="text-sm font-semibold">${formatPeso(lineTotal)}</p>
+            </div>
+            <div class="flex items-center gap-2 bg-white border border-gray-200 rounded-[8px] px-2 py-1">
+              <button onclick="updateCartQty('${prod.id}', -1)" class="w-5 h-5 flex items-center justify-center font-bold text-sm hover:opacity-60">−</button>
+              <span class="text-xs font-semibold w-4 text-center">${item.qty}</span>
+              <button onclick="updateCartQty('${prod.id}', 1)" class="w-5 h-5 flex items-center justify-center font-bold text-sm hover:opacity-60">+</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      const discountAmt = subtotal * promoDiscount;
+      const total = subtotal - discountAmt;
+
+      document.getElementById('cart-subtotal').textContent = formatPeso(subtotal);
+      if (promoDiscount > 0) {
+        document.getElementById('discount-row').classList.remove('hidden');
+        document.getElementById('cart-discount').textContent = '- ' + formatPeso(discountAmt);
+      } else {
+        document.getElementById('discount-row').classList.add('hidden');
+      }
+      document.getElementById('cart-total').textContent = formatPeso(total);
+    }
+
+    function handleCheckout() {
+      if (cart.length === 0) return;
+      const subtotal = cart.reduce((sum, item) => {
+        const prod = PRODUCTS.find(p => p.id === item.id);
+        return sum + prod.price * item.qty;
+      }, 0);
+      const finalTotal = subtotal * (1 - promoDiscount);
+      const summaryText = cart.map(item => {
+        const prod = PRODUCTS.find(p => p.id === item.id);
+        return `${prod.name} (x${item.qty})`;
+      }).join(', ');
+
+      pastOrders.unshift({
+        id: 'GM-' + Math.floor(1000 + Math.random() * 9000),
+        date: 'Dec 6, 2026',
+        items: summaryText,
+        total: finalTotal,
+        status: 'Preparing for Fast Delivery'
+      });
+
+      cart = [];
+      promoDiscount = 0;
+      document.getElementById('promo-input').value = '';
+      document.getElementById('promo-status').classList.add('hidden');
+      updateCartBadges();
+      renderCart();
+      toggleCartDrawer(false);
+      showToast('Order confirmed! View details in your Profile.');
+    }
+
+    // 10. PROFILE MODAL & CONTACT FORM
+    function openProfileModal() {
+      const list = document.getElementById('orders-history-list');
+      list.innerHTML = pastOrders.map(o => `
+        <div class="p-3.5 rounded-[12px] bg-[#c1dcdc]/30 border border-[#c1dcdc] text-sm">
+          <div class="flex justify-between font-bold mb-1">
+            <span>Order #${o.id}</span>
+            <span>${formatPeso(o.total)}</span>
+          </div>
+          <p class="text-xs text-[#1e1e1e]/70 mb-1.5">${o.items}</p>
+          <div class="flex justify-between text-[11px] text-[#1e1e1e]/55">
+            <span>${o.date}</span>
+            <span class="font-semibold text-emerald-800">${o.status}</span>
+          </div>
+        </div>
+      `).join('');
+      document.getElementById('profile-modal').classList.remove('hidden');
+    }
+
+    function closeProfileModal() {
+      document.getElementById('profile-modal').classList.add('hidden');
+    }
+
+    function handleContactSubmit(e) {
+      e.preventDefault();
+      e.target.reset();
+      showToast('Message sent! Our plant specialist will reply shortly.');
+    }
+
+    // 11. NON-INTRUSIVE TOAST NOTIFICATIONS
+    function showToast(message) {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      toast.className = 'bg-[#1e1e1e] text-white text-sm font-medium px-4 py-3 rounded-[12px] shadow-xl flex items-center gap-2.5 pointer-events-auto animate-[fadeIn_0.2s_ease-out]';
+      toast.innerHTML = `
+        <span class="w-2 h-2 rounded-full bg-[#c1dcdc]"></span>
+        <span>${message}</span>
+      `;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transition = 'opacity 0.25s ease';
+        setTimeout(() => toast.remove(), 260);
+      }, 2800);
+    }
+
+    // Initialize Storefront on Load
+    window.addEventListener('DOMContentLoaded', () => {
+      renderBestSellers();
+      renderCatalog();
+      renderTestimonials();
+      updateCartBadges();
+    });
+  </script>
+</body>
+</html>
